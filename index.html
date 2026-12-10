@@ -7,14 +7,14 @@
   <style>
     :root {
       --bg-gradient: linear-gradient(135deg, #2b2d34 0%, #5c2438 50%, #9e2a52 100%);
-      --panel-bg: rgba(20, 20, 26, 0.82);
-      --card-bg: rgba(255, 255, 255, 0.07);
-      --card-hover: rgba(255, 255, 255, 0.13);
+      --panel-bg: rgba(20, 20, 26, 0.88);
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-hover: rgba(255, 255, 255, 0.14);
       --accent: #ff3b7f;
       --accent-soft: rgba(255, 59, 127, 0.22);
       --text: #f5f5f7;
       --muted: #b3b3be;
-      --border: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.13);
     }
 
     * {
@@ -38,7 +38,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 14px 18px;
-      background: rgba(15, 15, 20, 0.55);
+      background: rgba(15, 15, 20, 0.62);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -84,7 +84,7 @@
       color: #fff;
     }
 
-    /* Profile Drawer (left top trigger, slide-out panel) */
+    /* Profile Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -175,7 +175,6 @@
       border-color: var(--border);
     }
 
-    /* Bottom-left contact info inside profile drawer */
     .contacts-box {
       border-top: 1px solid var(--border);
       padding-top: 14px;
@@ -191,21 +190,20 @@
       font-size: 14px;
     }
 
-    /* Main container */
+    /* Centered Main Container */
     .container {
-      max-width: 920px;
-      margin: 24px auto;
-      padding: 0 16px 60px;
+      max-width: 680px;
+      margin: 28px auto;
+      padding: 0 16px 190px;
     }
 
     .section {
       display: none;
       background: var(--panel-bg);
-      backdrop-filter: blur(14px);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 20px;
-      margin-bottom: 20px;
     }
 
     .section.active {
@@ -215,41 +213,189 @@
     h2 {
       font-size: 20px;
       margin-bottom: 14px;
+      text-align: center;
     }
 
-    /* Player bar */
-    .player-box {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-
-    .now-playing {
+    /* Track List */
+    .track-list {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 10px;
-      margin-bottom: 12px;
     }
 
-    .track-title {
+    .track-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--card-bg);
+      border: 1px solid transparent;
+      border-radius: 14px;
+      transition: 0.2s;
+    }
+
+    .track-row:hover {
+      background: var(--card-hover);
+    }
+
+    .track-row.playing {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .track-click-area {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .track-item-title {
+      font-weight: 600;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-item-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dots-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      border-radius: 9px;
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
       font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: 0.2s;
+    }
+
+    .dots-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--border);
+    }
+
+    .track-menu {
+      position: absolute;
+      right: 14px;
+      top: 52px;
+      min-width: 185px;
+      background: #18181f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 35;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .track-menu.open {
+      display: flex;
+    }
+
+    .track-menu button,
+    .track-menu a {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      text-decoration: none;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.15s;
+    }
+
+    .track-menu button:hover,
+    .track-menu a:hover {
+      background: var(--card-hover);
+    }
+
+    /* Slide-up Player Card */
+    .now-card {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translate(-50%, 140%);
+      width: calc(100% - 24px);
+      max-width: 640px;
+      background: rgba(20, 20, 27, 0.94);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 18px;
+      z-index: 30;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .now-card.visible {
+      transform: translate(-50%, 0);
+    }
+
+    .now-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .now-title {
+      font-size: 16px;
       font-weight: 700;
     }
 
-    .track-artist {
-      font-size: 13px;
+    .now-artist {
+      font-size: 12px;
       color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .now-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .close-card-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .close-card-btn:hover {
+      color: var(--text);
+      background: var(--card-hover);
     }
 
     .progress-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 12px;
       color: var(--muted);
     }
@@ -260,15 +406,16 @@
       cursor: pointer;
     }
 
-    .controls-row {
+    .card-controls {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
     }
 
-    .main-controls, .extra-controls {
+    .transport-btns,
+    .card-actions {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -279,10 +426,10 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 10px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 13px;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
@@ -302,7 +449,7 @@
     }
 
     select, input[type="text"], input[type="url"], input[type="file"] {
-      background: rgba(12, 12, 16, 0.75);
+      background: rgba(12, 12, 16, 0.78);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 9px 12px;
@@ -315,63 +462,9 @@
       border-color: var(--accent);
     }
 
-    /* Track list */
-    .track-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .track-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      background: var(--card-bg);
-      border: 1px solid transparent;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .track-item:hover {
-      background: var(--card-hover);
-    }
-
-    .track-item.playing {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .track-meta {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .track-item-title {
-      font-weight: 600;
-      font-size: 15px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .track-item-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .track-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    /* Form & Settings */
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -445,13 +538,12 @@
       </div>
 
       <nav class="nav-list">
-        <button class="nav-item active" data-tab="playlist" data-i18n="navPlaylist">🎵 Playlist & Player</button>
+        <button class="nav-item active" data-tab="playlist" data-i18n="navPlaylist">🎵 Playlist</button>
         <button class="nav-item" data-tab="addSong" data-i18n="navAddSong">➕ Add Song (Admin)</button>
         <button class="nav-item" data-tab="settings" data-i18n="navSettings">⚙️ Settings</button>
       </nav>
     </div>
 
-    <!-- Bottom-left contact info -->
     <div class="contacts-box">
       <div class="contacts-title" data-i18n="contactsTitle">Contact Info</div>
       <div>Email: admin@morgenshtern.one</div>
@@ -460,53 +552,15 @@
     </div>
   </aside>
 
-  <!-- Main Content -->
+  <!-- Centered Content -->
   <main class="container">
-    <!-- Playlist & Player Section -->
+    <!-- Playlist -->
     <section class="section active" id="tab-playlist">
-      <div class="player-box">
-        <div class="now-playing">
-          <div>
-            <div class="track-title" id="currentTitle">—</div>
-            <div class="track-artist" id="currentArtist">—</div>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:13px; color:var(--muted);" data-i18n="speedLabel">Speed:</span>
-            <select id="speedSelect">
-              <option value="0.75">0.75x</option>
-              <option value="1" selected>1x</option>
-              <option value="1.25">1.25x</option>
-              <option value="1.5">1.5x</option>
-              <option value="2">2x</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="progress-row">
-          <span id="currentTime">0:00</span>
-          <input type="range" id="seekBar" value="0" min="0" max="100" step="0.1" />
-          <span id="durationTime">0:00</span>
-        </div>
-
-        <div class="controls-row">
-          <div class="main-controls">
-            <button class="btn" id="prevBtn" data-i18n="prevBtn">⏮ Prev</button>
-            <button class="btn primary" id="playPauseBtn" data-i18n="playBtn">▶ Play</button>
-            <button class="btn" id="nextBtn" data-i18n="nextBtn">⏭ Next</button>
-          </div>
-
-          <div class="extra-controls">
-            <a class="btn" id="downloadBtn" href="#" download data-i18n="downloadBtn">⬇ Download</a>
-            <button class="btn" id="shareBtn" data-i18n="shareBtn">🔗 Share</button>
-          </div>
-        </div>
-      </div>
-
       <h2 data-i18n="playlistHeading">Playlist</h2>
       <div class="track-list" id="trackList"></div>
     </section>
 
-    <!-- Add Song Section -->
+    <!-- Add Song -->
     <section class="section" id="tab-addSong">
       <h2 data-i18n="addSongHeading">Add Song to Playlist</h2>
       <form id="addSongForm">
@@ -525,7 +579,7 @@
       </form>
     </section>
 
-    <!-- Settings Section -->
+    <!-- Settings -->
     <section class="section" id="tab-settings">
       <h2 data-i18n="settingsHeading">Settings</h2>
 
@@ -548,6 +602,45 @@
     </section>
   </main>
 
+  <!-- Slide-Up Player Card -->
+  <div class="now-card" id="nowCard">
+    <div class="now-top">
+      <div>
+        <div class="now-title" id="nowTitle">—</div>
+        <div class="now-artist" id="nowArtist">—</div>
+      </div>
+      <div class="now-right">
+        <select id="speedSelect" title="Speed">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2x</option>
+        </select>
+        <button class="close-card-btn" id="closeCardBtn" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="progress-row">
+      <span id="currentTime">0:00</span>
+      <input type="range" id="seekBar" value="0" min="0" max="100" step="0.1" />
+      <span id="durationTime">0:00</span>
+    </div>
+
+    <div class="card-controls">
+      <div class="transport-btns">
+        <button class="btn" id="prevBtn" data-i18n="prevBtn">⏮ Prev</button>
+        <button class="btn primary" id="playPauseBtn" data-i18n="playBtn">▶ Play</button>
+        <button class="btn" id="nextBtn" data-i18n="nextBtn">⏭ Next</button>
+      </div>
+
+      <div class="card-actions">
+        <a class="btn" id="cardDownloadBtn" href="#" download data-i18n="downloadBtn">⬇ Download</a>
+        <button class="btn" id="cardShareBtn" data-i18n="shareBtn">🔗 Share</button>
+      </div>
+    </div>
+  </div>
+
   <audio id="audioPlayer" preload="metadata"></audio>
   <div class="toast" id="toast"></div>
 
@@ -559,7 +652,6 @@
       { id: 'midnight-plum', css: 'linear-gradient(135deg, #17181d 0%, #2d1b36 55%, #69224b 100%)' }
     ];
 
-    // Приклади треків (заміни на свої URL або додавай через форму)
     const DEFAULT_TRACKS = [
       {
         id: 't1',
@@ -580,18 +672,18 @@
         brand: 'morgenshtern.one',
         adminBadge: 'Administrator',
         adminRole: 'Site Owner & Curator',
-        navPlaylist: '🎵 Playlist & Player',
+        navPlaylist: '🎵 Playlist',
         navAddSong: '➕ Add Song (Admin)',
         navSettings: '⚙️ Settings',
         contactsTitle: 'Contact Info',
-        speedLabel: 'Speed:',
+        playlistHeading: 'Playlist',
         prevBtn: '⏮ Prev',
         playBtn: '▶ Play',
         pauseBtn: '⏸ Pause',
         nextBtn: '⏭ Next',
         downloadBtn: '⬇ Download',
         shareBtn: '🔗 Share',
-        playlistHeading: 'Playlist',
+        copyTitleBtn: '📋 Copy Title',
         addSongHeading: 'Add Song to Playlist',
         phTitle: 'Song title',
         phArtist: 'Artist',
@@ -605,7 +697,8 @@
         resetBtn: '↺ Reset Settings',
         toastAdded: 'Track added to playlist',
         toastNeedSource: 'Provide a direct URL or select an audio file',
-        toastCopied: 'Link copied to clipboard',
+        toastCopiedLink: 'Link copied to clipboard',
+        toastCopiedTitle: 'Title copied to clipboard',
         toastReset: 'Settings reset to default',
         toastSaved: 'Saved'
       },
@@ -613,18 +706,18 @@
         brand: 'morgenshtern.one',
         adminBadge: 'Администратор',
         adminRole: 'Владелец сайта и куратор',
-        navPlaylist: '🎵 Плейлист и плеер',
+        navPlaylist: '🎵 Плейлист',
         navAddSong: '➕ Добавить песню (Админ)',
         navSettings: '⚙️ Настройки',
         contactsTitle: 'Контактные данные',
-        speedLabel: 'Скорость:',
+        playlistHeading: 'Плейлист',
         prevBtn: '⏮ Назад',
         playBtn: '▶ Играть',
         pauseBtn: '⏸ Пауза',
         nextBtn: '⏭ Далее',
         downloadBtn: '⬇ Скачать',
-        shareBtn: '🔗 Поделиться',
-        playlistHeading: 'Плейлист',
+        shareBtn: '🔗 Переслать',
+        copyTitleBtn: '📋 Копировать название',
         addSongHeading: 'Добавить песню в плейлист',
         phTitle: 'Название песни',
         phArtist: 'Исполнитель',
@@ -638,7 +731,8 @@
         resetBtn: '↺ Сбросить настройки',
         toastAdded: 'Трек добавлен в плейлист',
         toastNeedSource: 'Укажите прямую ссылку или выберите аудиофайл',
-        toastCopied: 'Ссылка скопирована',
+        toastCopiedLink: 'Ссылка скопирована',
+        toastCopiedTitle: 'Название скопировано',
         toastReset: 'Настройки сброшены',
         toastSaved: 'Сохранено'
       }
@@ -656,10 +750,11 @@
       bg: localStorage.getItem(STORAGE_KEYS.bg) || BACKGROUNDS[0].id,
       adminName: localStorage.getItem(STORAGE_KEYS.adminName) || 'Admin',
       tracks: [...DEFAULT_TRACKS, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.customTracks) || '[]')],
-      currentIndex: 0
+      currentIndex: -1
     };
 
     const audio = document.getElementById('audioPlayer');
+    const nowCard = document.getElementById('nowCard');
     const toastEl = document.getElementById('toast');
 
     function showToast(msg) {
@@ -690,6 +785,7 @@
       document.querySelectorAll('[data-i18n-ph]').forEach(el => {
         el.placeholder = t(el.dataset.i18nPh);
       });
+      renderPlaylist();
       localStorage.setItem(STORAGE_KEYS.lang, state.lang);
     }
 
@@ -715,20 +811,39 @@
       return `${m}:${s < 10 ? '0' : ''}${s}`;
     }
 
-    function loadTrack(index, autoPlay = false) {
+    async function shareTrack(track) {
+      const text = `${track.title} — ${track.artist || ''}`.trim();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: track.title, text, url: track.url });
+          return;
+        } catch (_) {}
+      }
+      navigator.clipboard?.writeText(`${text} ${track.url}`);
+      showToast(t('toastCopiedLink'));
+    }
+
+    function copyTrackTitle(track) {
+      navigator.clipboard?.writeText(track.title);
+      showToast(t('toastCopiedTitle'));
+    }
+
+    function openTrack(index, autoPlay = true) {
       if (!state.tracks.length) return;
       state.currentIndex = (index + state.tracks.length) % state.tracks.length;
       const track = state.tracks[state.currentIndex];
 
       audio.src = track.url;
       audio.playbackRate = parseFloat(document.getElementById('speedSelect').value) || 1;
-      document.getElementById('currentTitle').textContent = track.title;
-      document.getElementById('currentArtist').textContent = track.artist || '—';
 
-      const dlBtn = document.getElementById('downloadBtn');
+      document.getElementById('nowTitle').textContent = track.title;
+      document.getElementById('nowArtist').textContent = track.artist || '—';
+
+      const dlBtn = document.getElementById('cardDownloadBtn');
       dlBtn.href = track.url;
       dlBtn.setAttribute('download', `${track.title}.mp3`);
 
+      nowCard.classList.add('visible');
       renderPlaylist();
 
       if (autoPlay) {
@@ -736,25 +851,81 @@
       }
     }
 
+    function closeAllMenus() {
+      document.querySelectorAll('.track-menu.open').forEach(m => m.classList.remove('open'));
+    }
+
     function renderPlaylist() {
       const list = document.getElementById('trackList');
       list.innerHTML = '';
+
       state.tracks.forEach((track, idx) => {
-        const item = document.createElement('div');
-        item.className = 'track-item' + (idx === state.currentIndex ? ' playing' : '');
-        item.innerHTML = `
-          <div class="track-meta">
-            <div class="track-item-title">${escapeHtml(track.title)}</div>
-            <div class="track-item-sub">${escapeHtml(track.artist || '—')}</div>
-          </div>
-          <div class="track-actions">
-            <a class="btn" href="${escapeAttr(track.url)}" download onclick="event.stopPropagation()">⬇</a>
-          </div>
+        const row = document.createElement('div');
+        row.className = 'track-row' + (idx === state.currentIndex ? ' playing' : '');
+
+        const clickArea = document.createElement('div');
+        clickArea.className = 'track-click-area';
+        clickArea.innerHTML = `
+          <div class="track-item-title">${escapeHtml(track.title)}</div>
+          <div class="track-item-sub">${escapeHtml(track.artist || '—')}</div>
         `;
-        item.addEventListener('click', () => loadTrack(idx, true));
-        list.appendChild(item);
+        clickArea.addEventListener('click', () => {
+          closeAllMenus();
+          if (state.currentIndex === idx) {
+            nowCard.classList.add('visible');
+            if (audio.paused) audio.play().catch(() => {});
+          } else {
+            openTrack(idx, true);
+          }
+        });
+
+        const dotsBtn = document.createElement('button');
+        dotsBtn.className = 'dots-btn';
+        dotsBtn.type = 'button';
+        dotsBtn.innerHTML = '⋮';
+
+        const menu = document.createElement('div');
+        menu.className = 'track-menu';
+
+        const dlLink = document.createElement('a');
+        dlLink.href = track.url;
+        dlLink.setAttribute('download', `${track.title}.mp3`);
+        dlLink.textContent = t('downloadBtn');
+        dlLink.addEventListener('click', () => closeAllMenus());
+
+        const shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.textContent = t('shareBtn');
+        shareBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeAllMenus();
+          shareTrack(track);
+        });
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.textContent = t('copyTitleBtn');
+        copyBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeAllMenus();
+          copyTrackTitle(track);
+        });
+
+        menu.append(dlLink, shareBtn, copyBtn);
+
+        dotsBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = !menu.classList.contains('open');
+          closeAllMenus();
+          if (willOpen) menu.classList.add('open');
+        });
+
+        row.append(clickArea, dotsBtn, menu);
+        list.appendChild(row);
       });
     }
+
+    document.addEventListener('click', () => closeAllMenus());
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({
@@ -762,25 +933,20 @@
       }[m]));
     }
 
-    function escapeAttr(str) {
-      return String(str).replace(/"/g, '&quot;');
-    }
-
     // Drawer & tabs
     const drawer = document.getElementById('drawer');
     const backdrop = document.getElementById('drawerBackdrop');
 
-    function openDrawer() {
+    document.getElementById('menuBtn').addEventListener('click', () => {
       drawer.classList.add('open');
       backdrop.classList.add('open');
-    }
+    });
 
     function closeDrawer() {
       drawer.classList.remove('open');
       backdrop.classList.remove('open');
     }
 
-    document.getElementById('menuBtn').addEventListener('click', openDrawer);
     backdrop.addEventListener('click', closeDrawer);
 
     document.querySelectorAll('.nav-item').forEach(btn => {
@@ -796,12 +962,19 @@
     // Player controls
     const playPauseBtn = document.getElementById('playPauseBtn');
     playPauseBtn.addEventListener('click', () => {
-      if (!audio.src) loadTrack(state.currentIndex, false);
+      if (state.currentIndex < 0) {
+        openTrack(0, true);
+        return;
+      }
       if (audio.paused) {
         audio.play().catch(() => {});
       } else {
         audio.pause();
       }
+    });
+
+    document.getElementById('closeCardBtn').addEventListener('click', () => {
+      nowCard.classList.remove('visible');
     });
 
     audio.addEventListener('play', () => {
@@ -814,11 +987,16 @@
     });
 
     audio.addEventListener('ended', () => {
-      loadTrack(state.currentIndex + 1, true);
+      openTrack(state.currentIndex + 1, true);
     });
 
-    document.getElementById('prevBtn').addEventListener('click', () => loadTrack(state.currentIndex - 1, !audio.paused));
-    document.getElementById('nextBtn').addEventListener('click', () => loadTrack(state.currentIndex + 1, !audio.paused));
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      openTrack(state.currentIndex < 0 ? 0 : state.currentIndex - 1, true);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      openTrack(state.currentIndex < 0 ? 0 : state.currentIndex + 1, true);
+    });
 
     document.getElementById('speedSelect').addEventListener('change', (e) => {
       audio.playbackRate = parseFloat(e.target.value);
@@ -839,18 +1017,9 @@
       }
     });
 
-    // Share button
-    document.getElementById('shareBtn').addEventListener('click', async () => {
-      const track = state.tracks[state.currentIndex];
-      const shareText = `${track.title} — ${track.url}`;
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: track.title, text: track.artist, url: track.url });
-          return;
-        } catch (_) {}
-      }
-      navigator.clipboard?.writeText(shareText);
-      showToast(t('toastCopied'));
+    document.getElementById('cardShareBtn').addEventListener('click', () => {
+      if (state.currentIndex < 0) return;
+      shareTrack(state.tracks[state.currentIndex]);
     });
 
     // Add song form
@@ -945,7 +1114,7 @@
     applyLanguage();
     applyBackground();
     applyAdminName();
-    loadTrack(0, false);
+    renderPlaylist();
   </script>
 </body>
 </html>
