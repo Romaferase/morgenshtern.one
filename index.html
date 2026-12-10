@@ -1150,4 +1150,347 @@
         const dlLink = document.createElement('a');
         dlLink.href = track.url;
         dlLink.setAttribute('download', `${track.title}.mp3`);
-        
+        dlLink.textContent = t('downloadBtn');
+        dlLink.addEventListener('click', () => closeAllMenus());
+
+        const shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.textContent = t('shareBtn');
+        shareBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeAllMenus();
+          shareTrack(track);
+        });
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.textContent = t('copyTitleBtn');
+        copyBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeAllMenus();
+          copyTrackTitle(track);
+        });
+
+        menu.append(dlLink, shareBtn, copyBtn);
+
+        dotsBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = !menu.classList.contains('open');
+          closeAllMenus();
+          if (willOpen) menu.classList.add('open');
+        });
+
+        row.append(clickArea, dotsBtn, menu);
+        list.appendChild(row);
+      });
+    }
+
+    document.addEventListener('click', () => closeAllMenus());
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Drawer & tabs
+    const drawer = document.getElementById('drawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+
+    document.getElementById('menuBtn').addEventListener('click', () => {
+      drawer.classList.add('open');
+      backdrop.classList.add('open');
+    });
+
+    function closeDrawer() {
+      drawer.classList.remove('open');
+      backdrop.classList.remove('open');
+    }
+
+    backdrop.addEventListener('click', closeDrawer);
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.tab === 'addSong' && !isAdmin()) {
+          showToast(t('toastAdminOnly'));
+          return;
+        }
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        closeDrawer();
+      });
+    });
+
+    // User Auth (Register & Login)
+    document.getElementById('authTabLogin').addEventListener('click', () => {
+      authMode = 'login';
+      document.getElementById('authTabLogin').classList.add('active');
+      document.getElementById('authTabRegister').classList.remove('active');
+      document.getElementById('authSubmitBtn').textContent = t('btnLogin');
+    });
+
+    document.getElementById('authTabRegister').addEventListener('click', () => {
+      authMode = 'register';
+      document.getElementById('authTabRegister').classList.add('active');
+      document.getElementById('authTabLogin').classList.remove('active');
+      document.getElementById('authSubmitBtn').textContent = t('btnRegister');
+    });
+
+    document.getElementById('authForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('authUsername').value.trim();
+      const password = document.getElementById('authPassword').value;
+      if (!username || !password) return;
+
+      if (authMode === 'register') {
+        if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+          showToast(t('toastUserExists'));
+          return;
+        }
+        state.users.push({ username, password, isAdmin: false });
+        saveUsers();
+        state.sessionUser = username;
+        localStorage.setItem(STORAGE_KEYS.sessionUser, username);
+        document.getElementById('authForm').reset();
+        applyAuthUI();
+        showToast(t('toastRegistered'));
+      } else {
+        const found = state.users.find(
+          u => u.username.toLowerCase() === username.toLowerCase() && u.password === password
+        );
+        if (!found) {
+          showToast(t('toastInvalidCreds'));
+          return;
+        }
+        state.sessionUser = found.username;
+        localStorage.setItem(STORAGE_KEYS.sessionUser, found.username);
+        document.getElementById('authForm').reset();
+        applyAuthUI();
+        showToast(t('toastLoggedIn'));
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      state.sessionUser = '';
+      localStorage.removeItem(STORAGE_KEYS.sessionUser);
+      applyAuthUI();
+      showToast(t('toastLoggedOut'));
+    });
+
+    // Admin password unlock / lock / set
+    document.getElementById('adminLoginBtn').addEventListener('click', () => {
+      const pass = document.getElementById('adminPasswordInput').value;
+      if (pass === state.adminPass) {
+        state.adminUnlocked = true;
+        localStorage.setItem(STORAGE_KEYS.adminUnlocked, 'true');
+        document.getElementById('adminPasswordInput').value = '';
+        applyAuthUI();
+        showToast(t('toastAdminUnlocked'));
+      } else {
+        showToast(t('toastWrongPass'));
+      }
+    });
+
+    document.getElementById('adminLockBtn').addEventListener('click', () => {
+      state.adminUnlocked = false;
+      localStorage.setItem(STORAGE_KEYS.adminUnlocked, 'false');
+      const u = getCurrentUserObj();
+      if (u && u.isAdmin) {
+        u.isAdmin = false;
+        saveUsers();
+      }
+      applyAuthUI();
+      showToast(t('toastAdminLocked'));
+    });
+
+    document.getElementById('saveAdminPassBtn').addEventListener('click', () => {
+      const newPass = document.getElementById('newAdminPassInput').value.trim();
+      if (!newPass) return;
+      state.adminPass = newPass;
+      localStorage.setItem(STORAGE_KEYS.adminPass, newPass);
+      document.getElementById('newAdminPassInput').value = '';
+      showToast(t('toastSaved'));
+    });
+
+    // Grant / revoke admin to registered users
+    document.getElementById('grantAdminBtn').addEventListener('click', () => {
+      if (!isAdmin()) {
+        showToast(t('toastAdminOnly'));
+        return;
+      }
+      const targetName = document.getElementById('grantUserSelect').value;
+      const target = state.users.find(u => u.username === targetName);
+      if (!target) return;
+      target.isAdmin = true;
+      saveUsers();
+      applyAuthUI();
+      showToast(t('toastSaved'));
+    });
+
+    document.getElementById('revokeAdminBtn').addEventListener('click', () => {
+      if (!isAdmin()) {
+        showToast(t('toastAdminOnly'));
+        return;
+      }
+      const targetName = document.getElementById('grantUserSelect').value;
+      const target = state.users.find(u => u.username === targetName);
+      if (!target) return;
+      target.isAdmin = false;
+      saveUsers();
+      applyAuthUI();
+      showToast(t('toastSaved'));
+    });
+
+    // Player controls
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    playPauseBtn.addEventListener('click', () => {
+      if (state.currentIndex < 0) {
+        openTrack(0, true);
+        return;
+      }
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+    });
+
+    document.getElementById('closeCardBtn').addEventListener('click', () => {
+      nowCard.classList.remove('visible');
+    });
+
+    audio.addEventListener('play', () => {
+      playPauseBtn.textContent = t('pauseBtn');
+      renderPlaylist();
+    });
+
+    audio.addEventListener('pause', () => {
+      playPauseBtn.textContent = t('playBtn');
+    });
+
+    audio.addEventListener('ended', () => {
+      openTrack(state.currentIndex + 1, true);
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      openTrack(state.currentIndex < 0 ? 0 : state.currentIndex - 1, true);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      openTrack(state.currentIndex < 0 ? 0 : state.currentIndex + 1, true);
+    });
+
+    document.getElementById('speedSelect').addEventListener('change', (e) => {
+      audio.playbackRate = parseFloat(e.target.value);
+    });
+
+    const seekBar = document.getElementById('seekBar');
+    audio.addEventListener('timeupdate', () => {
+      document.getElementById('currentTime').textContent = formatTime(audio.currentTime);
+      document.getElementById('durationTime').textContent = formatTime(audio.duration);
+      if (audio.duration) {
+        seekBar.value = (audio.currentTime / audio.duration) * 100;
+      }
+    });
+
+    seekBar.addEventListener('input', () => {
+      if (audio.duration) {
+        audio.currentTime = (seekBar.value / 100) * audio.duration;
+      }
+    });
+
+    document.getElementById('cardShareBtn').addEventListener('click', () => {
+      if (state.currentIndex < 0) return;
+      shareTrack(state.tracks[state.currentIndex]);
+    });
+
+    // Add song form (Admin only)
+    document.getElementById('addSongForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin()) {
+        showToast(t('toastAdminOnly'));
+        return;
+      }
+      const titleInput = document.getElementById('songTitle');
+      const artistInput = document.getElementById('songArtist');
+      const urlInput = document.getElementById('songUrl');
+      const fileInput = document.getElementById('songFile');
+
+      const title = titleInput.value.trim();
+      const artist = artistInput.value.trim() || 'Unknown';
+      let url = urlInput.value.trim();
+      let isLocal = false;
+
+      if (fileInput.files && fileInput.files[0]) {
+        url = URL.createObjectURL(fileInput.files[0]);
+        isLocal = true;
+      }
+
+      if (!title || !url) {
+        showToast(t('toastNeedSource'));
+        return;
+      }
+
+      const newTrack = { id: 'custom_' + Date.now(), title, artist, url };
+      state.tracks.push(newTrack);
+
+      if (!isLocal) {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.customTracks) || '[]');
+        saved.push(newTrack);
+        localStorage.setItem(STORAGE_KEYS.customTracks, JSON.stringify(saved));
+      }
+
+      titleInput.value = '';
+      artistInput.value = '';
+      urlInput.value = '';
+      fileInput.value = '';
+
+      renderPlaylist();
+      showToast(t('toastAdded'));
+    });
+
+    // Language switch
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.lang = btn.dataset.lang;
+        applyLanguage();
+      });
+    });
+
+    // Background swatches
+    const swatchesEl = document.getElementById('bgSwatches');
+    BACKGROUNDS.forEach(bg => {
+      const div = document.createElement('div');
+      div.className = 'swatch';
+      div.dataset.bgId = bg.id;
+      div.style.background = bg.css;
+      div.addEventListener('click', () => {
+        state.bg = bg.id;
+        applyBackground();
+      });
+      swatchesEl.appendChild(div);
+    });
+
+    // Reset settings
+    document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEYS.lang);
+      localStorage.removeItem(STORAGE_KEYS.bg);
+      state.lang = 'en';
+      state.bg = BACKGROUNDS[0].id;
+      audio.playbackRate = 1;
+      document.getElementById('speedSelect').value = '1';
+      applyLanguage();
+      applyBackground();
+      showToast(t('toastReset'));
+    });
+
+    // Init
+    applyLanguage();
+    applyBackground();
+    applyAuthUI();
+    renderPlaylist();
+  </script>
+</body>
+</html>
