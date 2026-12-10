@@ -101,9 +101,9 @@
     .drawer {
       position: fixed;
       top: 0;
-      left: -340px;
-      width: 320px;
-      max-width: 88vw;
+      left: -350px;
+      width: 330px;
+      max-width: 90vw;
       height: 100vh;
       background: var(--panel-bg);
       backdrop-filter: blur(18px);
@@ -113,6 +113,7 @@
       flex-direction: column;
       justify-content: space-between;
       padding: 18px;
+      overflow-y: auto;
       transition: left 0.28s ease;
     }
 
@@ -120,36 +121,79 @@
       left: 0;
     }
 
-    .admin-card {
+    .profile-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .admin-badge {
+    .role-badge {
       display: inline-block;
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      background: var(--accent-soft);
-      color: #ff7aa8;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
       padding: 3px 8px;
       border-radius: 999px;
       margin-bottom: 8px;
       font-weight: 600;
     }
 
-    .admin-name {
+    .role-badge.admin {
+      background: var(--accent-soft);
+      color: #ff7aa8;
+    }
+
+    .profile-name {
       font-size: 17px;
       font-weight: 700;
     }
 
-    .admin-role {
+    .profile-sub {
       font-size: 13px;
       color: var(--muted);
       margin-top: 2px;
+    }
+
+    .auth-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 7px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .auth-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .nav-list {
@@ -175,9 +219,14 @@
       border-color: var(--border);
     }
 
+    .nav-item.hidden {
+      display: none;
+    }
+
     .contacts-box {
       border-top: 1px solid var(--border);
       padding-top: 14px;
+      margin-top: 16px;
       font-size: 13px;
       color: var(--muted);
       line-height: 1.55;
@@ -214,6 +263,11 @@
       font-size: 20px;
       margin-bottom: 14px;
       text-align: center;
+    }
+
+    h3 {
+      font-size: 16px;
+      margin-bottom: 10px;
     }
 
     /* Track List */
@@ -448,7 +502,7 @@
       font-weight: 600;
     }
 
-    select, input[type="text"], input[type="url"], input[type="file"] {
+    select, input[type="text"], input[type="password"], input[type="url"], input[type="file"] {
       background: rgba(12, 12, 16, 0.78);
       border: 1px solid var(--border);
       color: var(--text);
@@ -456,6 +510,19 @@
       border-radius: 10px;
       font-size: 14px;
       outline: none;
+      width: 100%;
+    }
+
+    .inline-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inline-group > input,
+    .inline-group > select {
+      flex: 1;
+      min-width: 160px;
     }
 
     input:focus, select:focus {
@@ -469,11 +536,31 @@
       margin-bottom: 14px;
     }
 
+    .settings-block {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.22);
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
     .bg-swatches {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin: 10px 0 18px;
+      margin-top: 10px;
     }
 
     .swatch {
@@ -531,15 +618,34 @@
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="drawer">
     <div>
-      <div class="admin-card">
-        <span class="admin-badge" data-i18n="adminBadge">Administrator</span>
-        <div class="admin-name" id="adminNameDisplay">Admin</div>
-        <div class="admin-role" data-i18n="adminRole">Site Owner & Curator</div>
+      <div class="profile-card">
+        <span class="role-badge" id="roleBadge">User</span>
+        <div class="profile-name" id="currentUserName">Guest</div>
+        <div class="profile-sub" id="currentUserStatus">Standard Listener</div>
+      </div>
+
+      <!-- User Login / Register Box -->
+      <div class="auth-box" id="authBox">
+        <div id="loggedOutView">
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab active" id="authTabLogin" data-i18n="tabLogin">Sign In</button>
+            <button type="button" class="auth-tab" id="authTabRegister" data-i18n="tabRegister">Register</button>
+          </div>
+          <form class="auth-stack" id="authForm">
+            <input type="text" id="authUsername" required placeholder="Username" data-i18n-ph="phUsername" />
+            <input type="password" id="authPassword" required placeholder="Password" data-i18n-ph="phPassword" />
+            <button type="submit" class="btn primary" id="authSubmitBtn" data-i18n="btnLogin">Sign In</button>
+          </form>
+        </div>
+
+        <div id="loggedInView" style="display:none;">
+          <button type="button" class="btn" id="logoutBtn" style="width:100%; justify-content:center;" data-i18n="btnLogout">Log Out</button>
+        </div>
       </div>
 
       <nav class="nav-list">
         <button class="nav-item active" data-tab="playlist" data-i18n="navPlaylist">🎵 Playlist</button>
-        <button class="nav-item" data-tab="addSong" data-i18n="navAddSong">➕ Add Song (Admin)</button>
+        <button class="nav-item hidden" id="navAddSong" data-tab="addSong" data-i18n="navAddSong">➕ Add Song (Admin)</button>
         <button class="nav-item" data-tab="settings" data-i18n="navSettings">⚙️ Settings</button>
       </nav>
     </div>
@@ -560,7 +666,7 @@
       <div class="track-list" id="trackList"></div>
     </section>
 
-    <!-- Add Song -->
+    <!-- Add Song (Admin Only) -->
     <section class="section" id="tab-addSong">
       <h2 data-i18n="addSongHeading">Add Song to Playlist</h2>
       <form id="addSongForm">
@@ -583,22 +689,42 @@
     <section class="section" id="tab-settings">
       <h2 data-i18n="settingsHeading">Settings</h2>
 
-      <div style="margin-bottom: 16px;">
-        <label style="display:block; font-size:14px; margin-bottom:6px;" data-i18n="adminNameLabel">Administrator Name</label>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="text" id="adminNameInput" />
-          <button class="btn" id="saveAdminBtn" data-i18n="saveBtn">Save</button>
+      <!-- Admin Password & Login -->
+      <div class="settings-block">
+        <h3 data-i18n="adminAuthTitle">Admin Access & Password</h3>
+        <div class="inline-group" style="margin-bottom: 10px;">
+          <input type="password" id="adminPasswordInput" placeholder="Enter admin password" data-i18n-ph="phAdminPass" />
+          <button type="button" class="btn primary" id="adminLoginBtn" data-i18n="adminLoginBtn">Unlock Admin</button>
+          <button type="button" class="btn" id="adminLockBtn" data-i18n="adminLockBtn">Lock Admin</button>
+        </div>
+
+        <label style="display:block; font-size:13px; color:var(--muted); margin-bottom:6px;" data-i18n="setAdminPassLabel">
+          Set custom admin password:
+        </label>
+        <div class="inline-group">
+          <input type="password" id="newAdminPassInput" placeholder="New admin password" data-i18n-ph="phNewAdminPass" />
+          <button type="button" class="btn" id="saveAdminPassBtn" data-i18n="saveBtn">Save</button>
         </div>
       </div>
 
-      <div>
+      <!-- Grant Admin Access to Users -->
+      <div class="settings-block" id="grantAdminBlock">
+        <h3 data-i18n="grantAdminTitle">Grant Admin Access to Users</h3>
+        <div class="inline-group">
+          <select id="grantUserSelect"></select>
+          <button type="button" class="btn primary" id="grantAdminBtn" data-i18n="grantBtn">Give Admin</button>
+          <button type="button" class="btn" id="revokeAdminBtn" data-i18n="revokeBtn">Revoke Admin</button>
+        </div>
+        <div id="usersList"></div>
+      </div>
+
+      <!-- Background Theme -->
+      <div class="settings-block">
         <label style="display:block; font-size:14px;" data-i18n="bgLabel">Background Theme</label>
         <div class="bg-swatches" id="bgSwatches"></div>
       </div>
 
-      <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;" />
-
-      <button class="btn" id="resetSettingsBtn" data-i18n="resetBtn">↺ Reset Settings</button>
+      <button type="button" class="btn" id="resetSettingsBtn" data-i18n="resetBtn">↺ Reset Settings</button>
     </section>
   </main>
 
@@ -610,7 +736,7 @@
         <div class="now-artist" id="nowArtist">—</div>
       </div>
       <div class="now-right">
-        <select id="speedSelect" title="Speed">
+        <select id="speedSelect" title="Speed" style="width:auto;">
           <option value="0.75">0.75x</option>
           <option value="1" selected>1x</option>
           <option value="1.25">1.25x</option>
@@ -670,8 +796,18 @@
     const I18N = {
       en: {
         brand: 'morgenshtern.one',
-        adminBadge: 'Administrator',
-        adminRole: 'Site Owner & Curator',
+        badgeUser: 'User',
+        badgeAdmin: 'Administrator',
+        statusGuest: 'Guest',
+        statusUser: 'Registered User',
+        statusAdmin: 'Admin Access Enabled',
+        tabLogin: 'Sign In',
+        tabRegister: 'Register',
+        phUsername: 'Username',
+        phPassword: 'Password',
+        btnLogin: 'Sign In',
+        btnRegister: 'Create Account',
+        btnLogout: 'Log Out',
         navPlaylist: '🎵 Playlist',
         navAddSong: '➕ Add Song (Admin)',
         navSettings: '⚙️ Settings',
@@ -691,8 +827,16 @@
         orLocalFile: 'Or pick a local audio file (saved in current browser session):',
         addSongBtn: '+ Add Track',
         settingsHeading: 'Settings',
-        adminNameLabel: 'Administrator Name',
+        adminAuthTitle: 'Admin Access & Password',
+        phAdminPass: 'Enter admin password',
+        adminLoginBtn: 'Unlock Admin',
+        adminLockBtn: 'Lock Admin',
+        setAdminPassLabel: 'Set custom admin password:',
+        phNewAdminPass: 'New admin password',
         saveBtn: 'Save',
+        grantAdminTitle: 'Grant Admin Access to Users',
+        grantBtn: 'Give Admin',
+        revokeBtn: 'Revoke Admin',
         bgLabel: 'Background Theme',
         resetBtn: '↺ Reset Settings',
         toastAdded: 'Track added to playlist',
@@ -700,12 +844,31 @@
         toastCopiedLink: 'Link copied to clipboard',
         toastCopiedTitle: 'Title copied to clipboard',
         toastReset: 'Settings reset to default',
-        toastSaved: 'Saved'
+        toastSaved: 'Saved',
+        toastRegistered: 'Account registered',
+        toastLoggedIn: 'Signed in',
+        toastLoggedOut: 'Logged out',
+        toastWrongPass: 'Wrong password',
+        toastAdminUnlocked: 'Admin mode enabled',
+        toastAdminLocked: 'Admin mode locked',
+        toastUserExists: 'Username already taken',
+        toastInvalidCreds: 'Invalid username or password',
+        toastAdminOnly: 'Admin access required'
       },
       ru: {
         brand: 'morgenshtern.one',
-        adminBadge: 'Администратор',
-        adminRole: 'Владелец сайта и куратор',
+        badgeUser: 'Пользователь',
+        badgeAdmin: 'Администратор',
+        statusGuest: 'Гость',
+        statusUser: 'Зарегистрированный пользователь',
+        statusAdmin: 'Доступ администратора активен',
+        tabLogin: 'Войти',
+        tabRegister: 'Регистрация',
+        phUsername: 'Логин',
+        phPassword: 'Пароль',
+        btnLogin: 'Войти',
+        btnRegister: 'Зарегистрироваться',
+        btnLogout: 'Выйти',
         navPlaylist: '🎵 Плейлист',
         navAddSong: '➕ Добавить песню (Админ)',
         navSettings: '⚙️ Настройки',
@@ -725,8 +888,16 @@
         orLocalFile: 'Или выберите локальный аудиофайл (сохранится на текущую сессию):',
         addSongBtn: '+ Добавить трек',
         settingsHeading: 'Настройки',
-        adminNameLabel: 'Имя администратора',
+        adminAuthTitle: 'Доступ админа и пароль',
+        phAdminPass: 'Введите пароль администратора',
+        adminLoginBtn: 'Войти как админ',
+        adminLockBtn: 'Снять админку',
+        setAdminPassLabel: 'Установить свой пароль администратора:',
+        phNewAdminPass: 'Новый пароль администратора',
         saveBtn: 'Сохранить',
+        grantAdminTitle: 'Выдача прав администратора пользователям',
+        grantBtn: 'Выдать админа',
+        revokeBtn: 'Забрать админа',
         bgLabel: 'Фон сайта',
         resetBtn: '↺ Сбросить настройки',
         toastAdded: 'Трек добавлен в плейлист',
@@ -734,21 +905,38 @@
         toastCopiedLink: 'Ссылка скопирована',
         toastCopiedTitle: 'Название скопировано',
         toastReset: 'Настройки сброшены',
-        toastSaved: 'Сохранено'
+        toastSaved: 'Сохранено',
+        toastRegistered: 'Аккаунт зарегистрирован',
+        toastLoggedIn: 'Вход выполнен',
+        toastLoggedOut: 'Выход выполнен',
+        toastWrongPass: 'Неверный пароль',
+        toastAdminUnlocked: 'Режим администратора включён',
+        toastAdminLocked: 'Режим администратора выключен',
+        toastUserExists: 'Такой логин уже занят',
+        toastInvalidCreds: 'Неверный логин или пароль',
+        toastAdminOnly: 'Нужен доступ администратора'
       }
     };
 
     const STORAGE_KEYS = {
       lang: 'mh_lang',
       bg: 'mh_bg',
-      adminName: 'mh_admin_name',
+      adminPass: 'mh_admin_pass',
+      adminUnlocked: 'mh_admin_unlocked',
+      users: 'mh_users',
+      sessionUser: 'mh_session_user',
       customTracks: 'mh_custom_tracks'
     };
+
+    let authMode = 'login';
 
     let state = {
       lang: localStorage.getItem(STORAGE_KEYS.lang) || 'en',
       bg: localStorage.getItem(STORAGE_KEYS.bg) || BACKGROUNDS[0].id,
-      adminName: localStorage.getItem(STORAGE_KEYS.adminName) || 'Admin',
+      adminPass: localStorage.getItem(STORAGE_KEYS.adminPass) || 'admin123',
+      adminUnlocked: localStorage.getItem(STORAGE_KEYS.adminUnlocked) === 'true',
+      users: JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || '[]'),
+      sessionUser: localStorage.getItem(STORAGE_KEYS.sessionUser) || '',
       tracks: [...DEFAULT_TRACKS, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.customTracks) || '[]')],
       currentIndex: -1
     };
@@ -768,6 +956,80 @@
       return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
     }
 
+    function getCurrentUserObj() {
+      return state.users.find(u => u.username === state.sessionUser) || null;
+    }
+
+    function isAdmin() {
+      const u = getCurrentUserObj();
+      return Boolean(state.adminUnlocked || (u && u.isAdmin));
+    }
+
+    function saveUsers() {
+      localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(state.users));
+    }
+
+    function applyAuthUI() {
+      const userObj = getCurrentUserObj();
+      const adminActive = isAdmin();
+
+      const badge = document.getElementById('roleBadge');
+      badge.textContent = adminActive ? t('badgeAdmin') : t('badgeUser');
+      badge.classList.toggle('admin', adminActive);
+
+      document.getElementById('currentUserName').textContent = userObj
+        ? userObj.username
+        : (adminActive ? 'Admin' : t('statusGuest'));
+
+      document.getElementById('currentUserStatus').textContent = adminActive
+        ? t('statusAdmin')
+        : (userObj ? t('statusUser') : t('statusGuest'));
+
+      document.getElementById('loggedOutView').style.display = userObj ? 'none' : 'block';
+      document.getElementById('loggedInView').style.display = userObj ? 'block' : 'none';
+
+      const navAddSong = document.getElementById('navAddSong');
+      navAddSong.classList.toggle('hidden', !adminActive);
+
+      const addSongSection = document.getElementById('tab-addSong');
+      if (!adminActive && addSongSection.classList.contains('active')) {
+        document.querySelector('.nav-item[data-tab="playlist"]').click();
+      }
+
+      document.getElementById('grantAdminBlock').style.display = adminActive ? 'block' : 'none';
+      renderUsersManager();
+    }
+
+    function renderUsersManager() {
+      const select = document.getElementById('grantUserSelect');
+      const list = document.getElementById('usersList');
+      select.innerHTML = '';
+      list.innerHTML = '';
+
+      if (!state.users.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '—';
+        select.appendChild(opt);
+        return;
+      }
+
+      state.users.forEach(u => {
+        const opt = document.createElement('option');
+        opt.value = u.username;
+        opt.textContent = `${u.username} (${u.isAdmin ? t('badgeAdmin') : t('badgeUser')})`;
+        select.appendChild(opt);
+
+        const row = document.createElement('div');
+        row.className = 'user-row';
+        row.innerHTML = `
+          <span>${escapeHtml(u.username)}</span>
+          <strong>${u.isAdmin ? t('badgeAdmin') : t('badgeUser')}</strong>
+        `;
+        list.appendChild(row);
+      });
+    }
+
     function applyLanguage() {
       document.documentElement.lang = state.lang;
       document.title = t('brand');
@@ -785,6 +1047,10 @@
       document.querySelectorAll('[data-i18n-ph]').forEach(el => {
         el.placeholder = t(el.dataset.i18nPh);
       });
+      document.getElementById('authSubmitBtn').textContent =
+        authMode === 'login' ? t('btnLogin') : t('btnRegister');
+
+      applyAuthUI();
       renderPlaylist();
       localStorage.setItem(STORAGE_KEYS.lang, state.lang);
     }
@@ -796,12 +1062,6 @@
         sw.classList.toggle('active', sw.dataset.bgId === found.id);
       });
       localStorage.setItem(STORAGE_KEYS.bg, found.id);
-    }
-
-    function applyAdminName() {
-      document.getElementById('adminNameDisplay').textContent = state.adminName;
-      document.getElementById('adminNameInput').value = state.adminName;
-      localStorage.setItem(STORAGE_KEYS.adminName, state.adminName);
     }
 
     function formatTime(sec) {
@@ -890,231 +1150,4 @@
         const dlLink = document.createElement('a');
         dlLink.href = track.url;
         dlLink.setAttribute('download', `${track.title}.mp3`);
-        dlLink.textContent = t('downloadBtn');
-        dlLink.addEventListener('click', () => closeAllMenus());
-
-        const shareBtn = document.createElement('button');
-        shareBtn.type = 'button';
-        shareBtn.textContent = t('shareBtn');
-        shareBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          closeAllMenus();
-          shareTrack(track);
-        });
-
-        const copyBtn = document.createElement('button');
-        copyBtn.type = 'button';
-        copyBtn.textContent = t('copyTitleBtn');
-        copyBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          closeAllMenus();
-          copyTrackTitle(track);
-        });
-
-        menu.append(dlLink, shareBtn, copyBtn);
-
-        dotsBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const willOpen = !menu.classList.contains('open');
-          closeAllMenus();
-          if (willOpen) menu.classList.add('open');
-        });
-
-        row.append(clickArea, dotsBtn, menu);
-        list.appendChild(row);
-      });
-    }
-
-    document.addEventListener('click', () => closeAllMenus());
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    // Drawer & tabs
-    const drawer = document.getElementById('drawer');
-    const backdrop = document.getElementById('drawerBackdrop');
-
-    document.getElementById('menuBtn').addEventListener('click', () => {
-      drawer.classList.add('open');
-      backdrop.classList.add('open');
-    });
-
-    function closeDrawer() {
-      drawer.classList.remove('open');
-      backdrop.classList.remove('open');
-    }
-
-    backdrop.addEventListener('click', closeDrawer);
-
-    document.querySelectorAll('.nav-item').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-        closeDrawer();
-      });
-    });
-
-    // Player controls
-    const playPauseBtn = document.getElementById('playPauseBtn');
-    playPauseBtn.addEventListener('click', () => {
-      if (state.currentIndex < 0) {
-        openTrack(0, true);
-        return;
-      }
-      if (audio.paused) {
-        audio.play().catch(() => {});
-      } else {
-        audio.pause();
-      }
-    });
-
-    document.getElementById('closeCardBtn').addEventListener('click', () => {
-      nowCard.classList.remove('visible');
-    });
-
-    audio.addEventListener('play', () => {
-      playPauseBtn.textContent = t('pauseBtn');
-      renderPlaylist();
-    });
-
-    audio.addEventListener('pause', () => {
-      playPauseBtn.textContent = t('playBtn');
-    });
-
-    audio.addEventListener('ended', () => {
-      openTrack(state.currentIndex + 1, true);
-    });
-
-    document.getElementById('prevBtn').addEventListener('click', () => {
-      openTrack(state.currentIndex < 0 ? 0 : state.currentIndex - 1, true);
-    });
-
-    document.getElementById('nextBtn').addEventListener('click', () => {
-      openTrack(state.currentIndex < 0 ? 0 : state.currentIndex + 1, true);
-    });
-
-    document.getElementById('speedSelect').addEventListener('change', (e) => {
-      audio.playbackRate = parseFloat(e.target.value);
-    });
-
-    const seekBar = document.getElementById('seekBar');
-    audio.addEventListener('timeupdate', () => {
-      document.getElementById('currentTime').textContent = formatTime(audio.currentTime);
-      document.getElementById('durationTime').textContent = formatTime(audio.duration);
-      if (audio.duration) {
-        seekBar.value = (audio.currentTime / audio.duration) * 100;
-      }
-    });
-
-    seekBar.addEventListener('input', () => {
-      if (audio.duration) {
-        audio.currentTime = (seekBar.value / 100) * audio.duration;
-      }
-    });
-
-    document.getElementById('cardShareBtn').addEventListener('click', () => {
-      if (state.currentIndex < 0) return;
-      shareTrack(state.tracks[state.currentIndex]);
-    });
-
-    // Add song form
-    document.getElementById('addSongForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const titleInput = document.getElementById('songTitle');
-      const artistInput = document.getElementById('songArtist');
-      const urlInput = document.getElementById('songUrl');
-      const fileInput = document.getElementById('songFile');
-
-      const title = titleInput.value.trim();
-      const artist = artistInput.value.trim() || 'Unknown';
-      let url = urlInput.value.trim();
-      let isLocal = false;
-
-      if (fileInput.files && fileInput.files[0]) {
-        url = URL.createObjectURL(fileInput.files[0]);
-        isLocal = true;
-      }
-
-      if (!title || !url) {
-        showToast(t('toastNeedSource'));
-        return;
-      }
-
-      const newTrack = { id: 'custom_' + Date.now(), title, artist, url };
-      state.tracks.push(newTrack);
-
-      if (!isLocal) {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.customTracks) || '[]');
-        saved.push(newTrack);
-        localStorage.setItem(STORAGE_KEYS.customTracks, JSON.stringify(saved));
-      }
-
-      titleInput.value = '';
-      artistInput.value = '';
-      urlInput.value = '';
-      fileInput.value = '';
-
-      renderPlaylist();
-      showToast(t('toastAdded'));
-    });
-
-    // Language switch
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.lang = btn.dataset.lang;
-        applyLanguage();
-      });
-    });
-
-    // Background swatches
-    const swatchesEl = document.getElementById('bgSwatches');
-    BACKGROUNDS.forEach(bg => {
-      const div = document.createElement('div');
-      div.className = 'swatch';
-      div.dataset.bgId = bg.id;
-      div.style.background = bg.css;
-      div.addEventListener('click', () => {
-        state.bg = bg.id;
-        applyBackground();
-      });
-      swatchesEl.appendChild(div);
-    });
-
-    // Save admin name & reset settings
-    document.getElementById('saveAdminBtn').addEventListener('click', () => {
-      const val = document.getElementById('adminNameInput').value.trim();
-      if (val) {
-        state.adminName = val;
-        applyAdminName();
-        showToast(t('toastSaved'));
-      }
-    });
-
-    document.getElementById('resetSettingsBtn').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEYS.lang);
-      localStorage.removeItem(STORAGE_KEYS.bg);
-      localStorage.removeItem(STORAGE_KEYS.adminName);
-      state.lang = 'en';
-      state.bg = BACKGROUNDS[0].id;
-      state.adminName = 'Admin';
-      audio.playbackRate = 1;
-      document.getElementById('speedSelect').value = '1';
-      applyLanguage();
-      applyBackground();
-      applyAdminName();
-      showToast(t('toastReset'));
-    });
-
-    // Init
-    applyLanguage();
-    applyBackground();
-    applyAdminName();
-    renderPlaylist();
-  </script>
-</body>
-</html>
+        
